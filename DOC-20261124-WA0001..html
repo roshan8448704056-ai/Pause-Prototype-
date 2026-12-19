@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pause – a skill instead of a scroll</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eeeaf6;--card:#fff;--ink:#1d2140;--mute:#6a6e8c;--acc:#3b3f8f;--moon:#f0c987;--sage:#7fb3a0;--line:#d9d5e8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14172e;--card:#1e2245;--ink:#ecebf7;--mute:#9a9dc0;--acc:#9aa0ff;--line:#2d3263;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14172e;--card:#1e2245;--ink:#ecebf7;--mute:#9a9dc0;--acc:#9aa0ff;--line:#2d3263;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 10px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;margin:24px 0 10px;font-weight:600}
+p{margin:0 0 12px;color:var(--mute)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 18px;font:600 17px 'DM Sans',sans-serif;background:var(--acc);color:#fff;cursor:pointer;margin-top:12px}
+:root:not([data-theme="light"]) .btn{color:#14172e}
+.btn.ghost{background:transparent;color:var(--mute);font-weight:500}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;font:600 17px 'DM Sans',sans-serif;cursor:pointer}
+.opt small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.opt .ic{font-size:26px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:10px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(29,33,64,.06)}
+.back{background:none;border:0;color:var(--mute);font:500 16px 'DM Sans',sans-serif;padding:4px 0;cursor:pointer}
+.orb-wrap{display:grid;place-items:center;height:300px}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--moon),var(--sage));display:grid;place-items:center;color:#1d2140;font-weight:700;font-size:20px;transition:transform 4s ease-in-out}
+.big{font-size:48px;font-weight:700;text-align:center;margin:30px 0 4px;font-variant-numeric:tabular-nums}
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.b{max-width:85%;padding:10px 14px;border-radius:16px}
+.b.me{align-self:flex-end;background:var(--acc);color:#fff}
+:root:not([data-theme="light"]) .b.me{color:#14172e}
+.b.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.in{display:flex;gap:8px}
+.in input{flex:1;min-width:0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:17px 'DM Sans',sans-serif}
+.in button{width:auto;margin:0;padding:0 18px}
+.price{font-size:34px;font-weight:700;color:var(--ink)}
+.tag{display:inline-block;background:var(--moon);color:#1d2140;border-radius:20px;padding:2px 12px;font-size:14px;font-weight:600}
+ul{padding-left:20px;color:var(--mute);margin:8px 0 16px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+.hero{background:linear-gradient(135deg,#3b3f8f,#6a6fd8);color:#fff;border-radius:20px;padding:22px;margin-bottom:12px}.hero p{color:#e4e6ff;margin:0}.hero .big{margin:6px 0;text-align:left}.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.stat:last-child{border:0}</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var S={reasons:[],apps:[],opens:{},lock:{},done:0,hrs:3,pro:false,next:null,t:null};
+var AP=['Instagram','TikTok','YouTube','X','Facebook','Snapchat','Reddit','Threads','Pinterest','Twitch','Netflix','Telegram','WhatsApp','LinkedIn'];
+var R=[
+ {id:'stress',ic:'😮‍💨',n:'Stress',d:'Scrolling makes me more anxious'},
+ {id:'sleep',ic:'🌙',n:'Sleep',d:'My phone keeps me up at night'},
+ {id:'habit',ic:'📱',n:'Doomscrolling habit',d:'I open my phone without thinking'}
+];
+var SK={
+ stress:[{k:'breath',ic:'🫁',n:'Calming breath',d:'Pick your rhythm and 2 or 5 minutes.'}],
+ sleep:[{k:'wind',ic:'🛏️',n:'Wind-down timer',d:'Put the phone down, close your eyes. 2 minutes.'}],
+ habit:[{k:'urge',ic:'🌊',n:'Ride the urge',d:'Wait out the scroll craving for 2 minutes.'}]
+};
+var app=document.getElementById('app');
+function el(h){app.innerHTML=h;window.scrollTo(0,0);clearInterval(S.t);clearTimeout(S.t)}
+function pick(id){var i=S.reasons.indexOf(id);if(i<0)S.reasons.push(id);else S.reasons.splice(i,1);welcome()}
+function signup(){
+ el('<h1>Welcome to Pause</h1><p>Enter your phone number to get started. We will text you a code.</p><input id="ph" type="tel" placeholder="+1 555 123 4567" style="width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font:17px DM Sans,sans-serif"><p id="er" style="color:#c0392b;margin:8px 0 0"></p><button class="btn" onclick="doSign()">Continue</button><p class="note">Prototype only: no real code is sent.</p>')}
+function doSign(){var v=document.getElementById('ph').value.replace(/\D/g,'');if(v.length<7){document.getElementById('er').textContent='Enter a valid phone number.';return}S.phone=v;otp()}
+function otp(){el('<button class="back" onclick="signup()">‹ Back</button><h1>Enter your code</h1><p>We sent a 6-digit code to +'+S.phone+'.</p><input id="oc" inputmode="numeric" maxlength="6" placeholder="123456" style="width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font:24px DM Sans,sans-serif;letter-spacing:6px;text-align:center"><p id="er" style="color:#c0392b;margin:8px 0 0"></p><button class="btn" onclick="chk()">Verify</button><button class="btn ghost" onclick="otp()">Resend code</button><p class="note">Prototype: use 123456. A real app sends an SMS.</p>')}
+function chk(){if(document.getElementById('oc').value.trim()==='123456')welcome();else document.getElementById('er').textContent='Wrong code. Try again.'}
+function pick(id){var i=S.reasons.indexOf(id);if(i<0)S.reasons.push(id);else S.reasons.splice(i,1);welcome()}
+function welcome(){
+ var h='<h1>Why do you want to stop scrolling?</h1><p>Pick one or more, or skip.</p>';
+ R.forEach(function(r){h+='<button class="opt'+(S.reasons.indexOf(r.id)>=0?' on':'')+'" onclick="pick(\''+r.id+'\')"><span class="ic">'+r.ic+'</span><span>'+r.n+'<small>'+r.d+'</small></span></button>'});
+ h+='<button class="btn" onclick="apps()">Continue</button><button class="btn ghost" onclick="S.reasons=[];apps()">Skip for now</button>';
+ el(h)}
+function tog(a){var i=S.apps.indexOf(a);if(i<0){if(S.apps.length>=10){apps('You can limit up to 10 apps.');return}S.apps.push(a)}else S.apps.splice(i,1);apps()}
+function apps(msg){
+ var h='<button class="back" onclick="welcome()">‹ Back</button><h1>Which apps pull you in?</h1><p>Pick up to 10 apps ('+S.apps.length+' of 10 chosen). Each can be opened only 3 times, then it locks for 24 hours, no matter what.</p>';
+ AP.forEach(function(a){h+='<button class="opt'+(S.apps.indexOf(a)>=0?' on':'')+'" onclick="tog(\''+a+'\')"><span class="ic">'+(S.apps.indexOf(a)>=0?'🔒':'▫️')+'</span><span>'+a+'</span></button>'});
+ h+='<div class="card"><p style="margin:0">How many hours a day do you scroll now?</p><div class="row"><input type="range" min="1" max="8" step="0.5" value="'+S.hrs+'" oninput="S.hrs=+this.value;document.getElementById(\'hv\').textContent=S.hrs+\' h\'" style="flex:1"><b id="hv">'+S.hrs+' h</b></div></div><p style="color:#c0392b">'+(msg||'')+'</p><button class="btn" onclick="S.apps.length?home():apps(\'Pick at least one app.\')">Set my limits</button>';
+ el(h)}
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return ('0'+Math.floor(s/3600)).slice(-2)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2)}
+function card(a){
+ var l=S.lock[a],n=S.opens[a]||0,left=3-n;
+ if(l&&l>Date.now())return '<div class="card" style="opacity:.85"><div class="row"><b style="flex:1">🔒 '+a+'</b><span class="cd tag" data-a="'+a+'">'+fmt(l-Date.now())+'</span></div><p style="margin:6px 0 0">Locked for 24 hours. No emergency override.</p></div>';
+ var d='';for(var i=0;i<3;i++)d+=(i<left?'●':'○')+' ';
+ return '<div class="card"><div class="row"><b style="flex:1">'+a+'</b><span style="color:var(--acc);letter-spacing:2px">'+d+'</span></div><p style="margin:6px 0 0">'+left+' of 3 opens left</p><button class="btn" onclick="ask(\''+a+'\')">Open '+a+'</button></div>'}
+function home(){
+ var rs=S.reasons.concat(['stress','sleep','habit'].filter(function(x){return S.reasons.indexOf(x)<0}));
+ var h='<h1>Your limits</h1><p>Each app opens 3 times, then locks for 24 hours.</p><div class="card"><p style="margin:0">Chance your new habit sticks</p><div class="price">'+chance()+'%</div><p class="note" style="margin:0;text-align:left">Goes up with every skill you practice and every app open you skip.</p></div><div id="lst">';
+ S.apps.forEach(function(a){h+=card(a)});
+ h+='</div><button class="opt" onclick="report()"><span class="ic">📊</span><span>My report<small>Daily and weekly time saved</small></span></button><h2>Learn a skill</h2>';
+ rs.forEach(function(r){SK[r].forEach(function(s){h+='<button class="opt" onclick="gate(\''+s.k+'\')"><span class="ic">'+s.ic+'</span><span>'+s.n+'<small>'+s.d+'</small></span></button>'})});
+ h+='<button class="opt" onclick="gate(\'coach\')"><span class="ic">💬</span><span>AI coach<small>Say how you feel and get the right skill</small></span></button><button class="btn ghost" onclick="apps()">Edit my apps</button><button class="btn ghost" onclick="S.opens={};S.lock={};S.done=0;home()">Reset demo</button><p class="note">Prototype: the real app will enforce locks with your phone\'s screen-time controls.</p>';
+ el(h);
+ S.t=setInterval(function(){var c=document.querySelectorAll('.cd'),x=false;c.forEach(function(e){var l=S.lock[e.dataset.a]-Date.now();if(l<=0){x=true;delete S.lock[e.dataset.a];S.opens[e.dataset.a]=0}else e.textContent=fmt(l)});if(x)home()},1000)}
+function ask(a){
+ el('<h1>Open '+a+'?</h1><p>This uses 1 of your 3 opens. After '+(3-(S.opens[a]||0)-1)+' more, '+a+' locks for 24 hours.</p><button class="btn" onclick="doOpen(\''+a+'\')">Yes, open it</button><button class="btn ghost" onclick="home()">Not now</button>')}
+function doOpen(a){
+ S.opens[a]=(S.opens[a]||0)+1;
+ el('<h1>You are inside '+a+'</h1><p>Open '+S.opens[a]+' of 3. In the real app, '+a+' would open here.</p><button class="btn" onclick="closeApp(\''+a+'\')">Close '+a+'</button>')}
+function closeApp(a){if(S.opens[a]>=3)S.lock[a]=Date.now()+864e5;home()}
+function gate(fn){window[fn]()}
+function paywall(){
+ el('<button class="back" onclick="home()">‹ Back</button><span class="tag">Pause Pro</span><h1>Learn skills with your AI coach.</h1><p>App limits are free. Skills and the AI coach need Pro.</p><div class="card"><div class="price">$4.99<span style="font-size:16px;color:var(--mute);font-weight:400"> / month</span></div><ul><li>Skills matched to your reasons</li><li>An AI coach that teaches each skill</li><li>Daily progress and gentle reminders</li></ul></div><button class="btn" onclick="S.pro=true;gate(S.next||\'breath\')">Unlock Pro (demo)</button><p class="note">This is a prototype. No payment is taken.</p>')}
+function chance(){var o=0;for(var k in S.opens)o+=S.opens[k];return Math.max(10,Math.min(92,Math.round(35+S.done*7-o*1.5)))}
+function panel(t){S.base=chance();return '<div class="card"><p style="margin:0 0 4px">You are learning</p><b>'+t+'</b><p style="margin:12px 0 4px">Chance this habit sticks</p><div class="row"><div class="price" id="fp">'+S.base+'%</div><div style="flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden"><div id="fb" style="height:100%;width:'+S.base+'%;background:var(--sage);transition:width .6s"></div></div></div><p class="note" style="margin-top:8px">Prototype estimate. In the real app, AI will calculate this from your own activity. Not a medical prediction.</p></div>'}
+function live(f){var v=Math.round(Math.min(92,S.base+7*f)),p=document.getElementById('fp');if(p){p.textContent=v+'%';document.getElementById('fb').style.width=v+'%'}}
+function h1(m){return (Math.round(m/6)/10)+' h'}
+function setr(m){S.rm=m;report()}
+function report(){
+ var m=S.rm||'day',n=S.apps.length||1,cur=S.hrs*60,day=Math.max(0,cur-n*15),wk=day*7,yr=day*365,o=0,l=0;
+ for(var k in S.opens)o+=S.opens[k];for(var q in S.lock)if(S.lock[q]>Date.now())l++;
+ var chip=function(id,t){return '<button class="opt'+(m===id?' on':'')+'" style="width:auto;display:inline-flex;padding:8px 18px;margin:0 8px 12px 0" onclick="setr(\''+id+'\')">'+t+'</button>'};
+ el('<button class="back" onclick="home()">‹ Back</button><h1>Your report</h1>'+chip('day','Daily')+chip('week','Weekly')+'<div class="hero"><p>You get back '+(m==='day'?'today':'this week')+'</p><div class="big">'+h1(m==='day'?day:wk)+'</div><p>That is about '+Math.round(yr/60/16*10)/10+' full waking days a year.</p></div><div class="card"><div class="stat"><span>Per day</span><b>'+h1(day)+'</b></div><div class="stat"><span>Per week</span><b>'+h1(wk)+'</b></div><div class="stat"><span>Per year</span><b>'+h1(yr)+'</b></div></div><h2>'+(m==='day'?'Today':'This week')+'</h2><div class="card"><div class="stat"><span>Skills practiced</span><b>'+S.done+'</b></div><div class="stat"><span>App opens used</span><b>'+o+'</b></div><div class="stat"><span>Apps locked now</span><b>'+l+'</b></div><div class="stat"><span>Chance this habit sticks</span><b>'+chance()+'%</b></div></div><p class="note">Estimate. Assumes you scroll '+S.hrs+' h a day now and each open lasts about 5 minutes across '+n+' limited app'+(n>1?'s':'')+'. The real app sends a daily report each evening and a weekly report every Sunday.</p>')}
+function breath(){
+ S.bp=S.bp||{in:4,out:6,min:2};var bp=S.bp,h='';
+ var chip=function(on,t,f){return '<button class="opt'+(on?' on':'')+'" style="width:auto;display:inline-flex;padding:8px 14px;margin:0 8px 8px 0" onclick="'+f+'">'+t+'</button>'};
+ [[4,6],[4,4],[5,5]].forEach(function(p){h+=chip(bp.in===p[0]&&bp.out===p[1],p[0]+' in / '+p[1]+' out','S.bp.in='+p[0]+';S.bp.out='+p[1]+';breath()')});
+ var d='';[1,2,5].forEach(function(m){d+=chip(bp.min===m,m+' min','S.bp.min='+m+';breath()')});
+ el('<button class="back" onclick="home()">‹ Back</button><h1>Calming breath</h1><p>Breathe along with the circle.</p><p style="margin:0 0 6px">Rhythm (seconds)</p>'+h+'<p style="margin:8px 0 6px">Length</p>'+d+'<div class="orb-wrap"><div class="orb" id="o">Ready</div></div>'+panel('Slow breathing calms your stress response')+'<button class="btn" id="go" onclick="runBreath()">Start</button>')}
+function runBreath(){
+ var bp=S.bp,N=Math.max(1,Math.round(bp.min*60/(bp.in+bp.out))),o=document.getElementById('o'),n=0,ph=0;document.getElementById('go').style.display='none';
+ function step(){
+  if(n>=N){o.textContent='Done ✓';o.style.transform='scale(1)';S.done++;live(1);return}
+  if(ph===0){o.textContent='In';o.style.transitionDuration=bp.in+'s';o.style.transform='scale(1.9)';ph=1;S.t=setTimeout(step,bp.in*1000)}
+  else{o.textContent='Out';o.style.transitionDuration=bp.out+'s';o.style.transform='scale(1)';ph=0;n++;live(n/N);S.t=setTimeout(step,bp.out*1000)}
+ }
+ step()}
+function timer(title,desc,msg,learn){
+ el('<button class="back" onclick="home()">‹ Back</button><h1>'+title+'</h1><p>'+desc+'</p><div class="big" id="tm">2:00</div><p style="text-align:center" id="tx">Put your phone down.</p>'+panel(learn)+'<button class="btn" id="go" onclick="runTimer(\''+msg+'\')">Start timer</button>')}
+function runTimer(msg){
+ var s=120,tm=document.getElementById('tm');document.getElementById('go').style.display='none';
+ S.t=setInterval(function(){s--;live((120-s)/120);tm.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);
+  if(s<=0){clearInterval(S.t);S.done++;document.getElementById('tx').textContent=msg}},1000)}
+function wind(){timer('Wind-down','Screen off. Take a deep breath and recall one good thing from today.','Nicely done. Time to rest. 🌙','A wind-down routine that helps your brain switch off for sleep')}
+function urge(){timer('Ride the urge','A craving is like a wave. It rises, then passes. Just watch it.','The wave passed. You did not scroll. 🌊','Urge surfing: cravings peak and fade within minutes if you do not act')}
+var CH=[],QS=['What can Pause do?','Teach me the breathing exercise','I cannot sleep at night'];
+var SYS='You are the coach inside Pause, an app that helps people stop doomscrolling. Facts about the app: the user picks up to 10 apps; each can be opened only 3 times, then it locks for 24 hours with no emergency override. Skills: Calming breath (rhythm 4 in/6 out, 4/4 or 5/5 seconds, for 1, 2 or 5 minutes), Wind-down timer (2 minutes, for sleep), Ride the urge (2 minutes, for scroll cravings). While practicing a skill the app shows a live estimate of the chance the habit sticks; it is only an estimate. There are daily and weekly reports of time saved. Reply in the language the user writes in, in 1 to 3 short, warm, plain sentences. Point to the right skill in the app when it fits. Do not give medical advice; if someone seems in crisis, suggest talking to a trusted person or a local helpline.';
+function bub(k,t){var c=document.getElementById('ch'),d=document.createElement('div');d.className='b '+k;d.textContent=t;c.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
+function chip(i){askAI(QS[i])}
+function coach(){
+ CH=[];var c='';QS.forEach(function(q,i){c+='<button class="opt" style="width:auto;display:inline-flex;padding:8px 14px;margin:0 8px 8px 0;font-weight:500" onclick="chip('+i+')">'+q+'</button>'});
+ el('<button class="back" onclick="home()">‹ Back</button><h1>AI coach</h1><p>Ask anything about the app, or tell me how you feel.</p><div>'+c+'</div><div class="chat" id="ch"></div><div class="in"><input id="q" placeholder="Type here..."><button class="btn" onclick="send()">Send</button></div><p class="note">In this prototype the coach runs on Claude. The real app will connect to OpenAI.</p>');
+ bub('ai','Hi! I am your Pause coach. Ask me how the app works, or how you are feeling.')}
+function send(){var i=document.getElementById('q'),v=i.value.trim();if(v){i.value='';askAI(v)}}
+function fb(v){
+ if(/sleep|night|bed|tired|awake|नींद|सो/i.test(v))return 'Phones and sleep do not mix. Try the Wind-down timer and keep your phone away from the bed.';
+ if(/scroll|phone|reel|feed|craving|urge|स्क्रॉल/i.test(v))return 'Cravings fade in about 2 minutes. Open Ride the urge and stay with it.';
+ if(/breath|साँस|सांस/i.test(v))return 'Open Calming breath from the home screen. Pick 4 in / 6 out and 2 or 5 minutes.';
+ return 'I hear you. Try a calming breath from the home screen. It takes 2 minutes.'}
+async function askAI(v){
+ bub('me',v);CH.push({role:'user',content:v});var d=bub('ai','Thinking...');
+ try{
+  if(!window.claude)throw 0;var sm=await claude.use('sample');if(!sm)throw 0;
+  var m=CH.map(function(x,i){return {role:x.role,content:i===0?SYS+'\n\nUser message: '+x.content:x.content}});
+  var r=await sm(m,{cache:false,modelTier:'quick',onText:function(t){d.textContent=t.text}});
+  d.textContent=r.text;CH.push({role:'assistant',content:r.text});
+ }catch(e){var f=fb(v);d.textContent=f;CH.push({role:'assistant',content:f})}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('q'))send()});
+signup();
+</script>
+</body>
+</html>
